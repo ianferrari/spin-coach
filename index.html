@@ -327,6 +327,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 13px;
       transition: all 0.2s;
     }
@@ -608,9 +609,9 @@
 
     .tl-item {
       display: grid;
-      grid-template-columns: 54px 1fr auto;
+      grid-template-columns: 82px 1fr auto;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       padding: 9px 10px;
       border-radius: 11px;
       background: #161a24;
@@ -630,9 +631,10 @@
     }
 
     .tl-time {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .tl-gear {
@@ -642,6 +644,7 @@
       background: rgba(56, 189, 248, 0.12);
       padding: 3px 8px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .status-strip {
@@ -659,7 +662,7 @@
     <div class="topbar">
       <div class="brand">
         <div class="brand-title">🚴 HEAD H796 飛輪儀表板</div>
-        <div class="brand-sub">2 分快節奏爬坡版 × Apple Watch 即時心率</div>
+        <div class="brand-sub">2 分爬坡 ＋ 1.5 分排酸版 × Apple Watch 心率</div>
       </div>
       <div class="top-actions">
         <button id="btnSound" class="pill-btn active" type="button">🔊 音效開</button>
@@ -671,7 +674,7 @@
     <div class="tabs">
       <button id="tabA" class="tab-btn" type="button">
         <span>課表 A</span>
-        <small>2分爬坡 55分</small>
+        <small>省時 53分</small>
       </button>
       <button id="tabA70" class="tab-btn active" type="button">
         <span>課表 A+ 🔥</span>
@@ -699,7 +702,7 @@
     <div id="heroCard" class="card hero">
       <div class="stage-header">
         <span id="stageBadge" class="stage-badge">暖身區</span>
-        <span id="stepCounter" class="step-counter">第 1 / 27 段</span>
+        <span id="stepCounter" class="step-counter">第 1 / 23 段</span>
       </div>
       <div id="stageTitle" class="stage-title">暖身踩開</div>
       <div id="stageTip" class="stage-tip">腳下有微阻力、順順踩到微微出汗即可</div>
@@ -717,8 +720,8 @@
       </div>
 
       <div id="nextBanner" class="next-banner">
-        <span>下一段：<strong id="nextName">爬坡 1 / 12（2 分鐘）</strong></span>
-        <span id="nextGear">準備 7 檔</span>
+        <span>下一段：<strong id="nextName">爬坡 1 / 10（2 分鐘）</strong></span>
+        <span id="nextGear">準備 6 檔</span>
       </div>
     </div>
 
@@ -792,49 +795,49 @@
   </div>
 
   <script>
-    // ====== 1. 課表定義（12 組 × 2 分爬坡 ＋ 1 分輕踩排乳酸） ======
+    // ====== 1. 課表定義（10 組 × 2 分爬坡 ＋ 1.5 分輕踩排乳酸） ======
     const ZONE_STYLES = {
-      warmup:   { badge: "暖身區",     color: "#38bdf8", glow: "rgba(56, 189, 248, 0.28)" },
-      climb:    { badge: "2 分爬坡",   color: "#f97316", glow: "rgba(249, 115, 22, 0.35)" },
-      rest:     { badge: "1 分排乳酸", color: "#22c55e", glow: "rgba(34, 197, 94, 0.28)" },
-      cruise:   { badge: "穩定巡航",   color: "#22c55e", glow: "rgba(34, 197, 94, 0.28)" },
-      sprint:   { badge: "尾段加速",   color: "#ef4444", glow: "rgba(239, 68, 68, 0.36)" },
-      cooldown: { badge: "收操緩和",   color: "#818cf8", glow: "rgba(129, 140, 248, 0.28)" }
+      warmup:   { badge: "暖身區",       color: "#38bdf8", glow: "rgba(56, 189, 248, 0.28)" },
+      climb:    { badge: "2 分爬坡",     color: "#f97316", glow: "rgba(249, 115, 22, 0.35)" },
+      rest:     { badge: "1.5 分排乳酸", color: "#22c55e", glow: "rgba(34, 197, 94, 0.28)" },
+      cruise:   { badge: "穩定巡航",     color: "#22c55e", glow: "rgba(34, 197, 94, 0.28)" },
+      sprint:   { badge: "尾段加速",     color: "#ef4444", glow: "rgba(239, 68, 68, 0.36)" },
+      cooldown: { badge: "收操緩和",     color: "#818cf8", glow: "rgba(129, 140, 248, 0.28)" }
     };
 
     function buildClimbCore() {
       const list = [
-        { name: "暖身踩開", zone: "warmup", min: 8, baseGear: 4, range: [3, 5], hr: "115–125", rpm: 85, tip: "腳下有微阻力，順順踩到微微出汗即可。" }
+        { name: "暖身踩開", zone: "warmup", sec: 8 * 60, baseGear: 4, range: [3, 5], hr: "115–125", rpm: 85, tip: "腳下有微阻力，順順踩到微微出汗即可。" }
       ];
 
-      for (let i = 1; i <= 12; i++) {
-        let climbTip = "穩踩 2 分鐘不停腳，心率守在 142–152 bpm（勿衝破 158）。";
-        if (i === 1) climbTip = "第 1 組試水溫：先抓順暢的 6–7 檔，感覺太重或太輕直接按下方調檔。";
-        else if (i === 6) climbTip = "進入中場！維持腳步流暢，如果大腿變沉隨時按「－1 檔」。";
-        else if (i === 7) climbTip = "已經過半囉！保持節奏，每一組只要撐 2 分鐘就能排酸。";
-        else if (i === 12) climbTip = "最後一組爬坡！穩穩踩完這 2 分鐘就結束主戰場！";
+      for (let i = 1; i <= 10; i++) {
+        let climbTip = "穩踩 2 分鐘，心率守 140–150 bpm；破 158 立刻按「－1 檔」。";
+        if (i === 1) climbTip = "第 1 組保守起跳！從 5–6 檔抓節奏，前 3 組不要衝太猛。";
+        else if (i === 5) climbTip = "來到中場一半！保持呼吸順暢，覺得腿沉隨時退 1 檔。";
+        else if (i === 6) climbTip = "過半囉！每組都有 90 秒充分降心率，穩住節奏就好。";
+        else if (i === 10) climbTip = "最後一組爬坡！穩穩踩完這 2 分鐘就進舒服的巡航區！";
 
-        let restTip = "退到 2–3 檔持續輕踩別停腳！讓血液把大腿乳酸沖掉。";
-        if (i % 3 === 0 && i < 12) restTip = "退回 2–3 檔輕踩順便喝一口水，把呼吸調順迎接下一組。";
-        if (i === 12) restTip = "12 組爬坡全部達陣！退回輕檔調整呼吸。";
+        let restTip = "90 秒充分恢復！退到 2–3 檔持續輕踩別停腳，讓心率掉回 125 以下。";
+        if (i % 3 === 0 && i < 10) restTip = "退回 2–3 檔輕踩、喝口水調順呼吸，等心率降下來再戰。";
+        if (i === 10) restTip = "10 組爬坡全數達陣！90 秒輕踩調整呼吸。";
 
         list.push({
-          name: `爬坡 ${i} / 12`,
+          name: `爬坡 ${i} / 10`,
           zone: "climb",
-          min: 2,
-          baseGear: 7,
-          range: [6, 8],
-          hr: "142–152",
+          sec: 120,
+          baseGear: 6,
+          range: [5, 7],
+          hr: "140–150",
           rpm: 76,
           tip: climbTip
         });
         list.push({
-          name: `輕踩排乳酸 ${i} / 12`,
+          name: `輕踩排乳酸 ${i} / 10`,
           zone: "rest",
-          min: 1,
+          sec: 90,
           baseGear: 3,
           range: [2, 3],
-          hr: "120–128",
+          hr: "118–125",
           rpm: 70,
           tip: restTip
         });
@@ -845,50 +848,50 @@
     function getWorkoutA() {
       return [
         ...buildClimbCore(),
-        { name: "收操緩和", zone: "cooldown", min: 11, baseGear: 2, range: [1, 3], hr: "自然下降", rpm: 65, tip: "從 3 檔慢慢降到 1 檔滑行，下車記得簡單拉大腿。" }
+        { name: "收操緩和", zone: "cooldown", sec: 10 * 60, baseGear: 2, range: [1, 3], hr: "自然下降", rpm: 65, tip: "從 3 檔慢慢降到 1 檔滑行，下車記得簡單拉大腿。" }
       ];
     }
 
     function getWorkoutA70() {
       return [
         ...buildClimbCore(),
-        { name: "破 500 補刀巡航", zone: "cruise", min: 15, baseGear: 5, range: [4, 5], hr: "128–135", rpm: 88, tip: "黃金燃脂補刀 15 分鐘！守住 128–135 bpm 順踩，不用衝刺就穩破 500 大卡。" },
-        { name: "收操緩和", zone: "cooldown", min: 11, baseGear: 2, range: [1, 3], hr: "自然下降", rpm: 65, tip: "從 3 檔慢慢降到 1 檔滑行，破 500 大卡達陣，下車拉筋！" }
+        { name: "破 500 補刀巡航", zone: "cruise", sec: 19 * 60, baseGear: 5, range: [4, 5], hr: "128–135", rpm: 88, tip: "黃金穩態燃脂 19 分鐘！守住 128–135 bpm，不用衝刺就穩破 500 大卡。" },
+        { name: "收操緩和", zone: "cooldown", sec: 8 * 60, baseGear: 2, range: [1, 3], hr: "自然下降", rpm: 65, tip: "從 3 檔慢慢降到 1 檔滑行，破 500 大卡達陣，下車拉筋！" }
       ];
     }
 
     function getWorkoutB(isRecovery) {
       if (isRecovery) {
         return [
-          { name: "暖身踩開",         zone: "warmup",   min: 5,  baseGear: 4, range: [3, 4], hr: "115–125", rpm: 85, tip: "輕鬆把雙腿活動開。" },
-          { name: "純 Zone 2 排乳酸", zone: "cruise",   min: 55, baseGear: 4, range: [4, 5], hr: "120–130", rpm: 88, tip: "連騎恢復模式：順順踩不衝刺，幫助雙腿排乳酸。" },
-          { name: "收操緩和",         zone: "cooldown", min: 5,  baseGear: 2, range: [1, 3], hr: "自然下降", rpm: 65, tip: "輕鬆滑行收尾。" }
+          { name: "暖身踩開",         zone: "warmup",   sec: 5 * 60,  baseGear: 4, range: [3, 4], hr: "115–125", rpm: 85, tip: "輕鬆把雙腿活動開。" },
+          { name: "純 Zone 2 排乳酸", zone: "cruise",   sec: 55 * 60, baseGear: 4, range: [4, 5], hr: "120–130", rpm: 88, tip: "連騎恢復模式：順順踩不衝刺，幫助雙腿排乳酸。" },
+          { name: "收操緩和",         zone: "cooldown", sec: 5 * 60,  baseGear: 2, range: [1, 3], hr: "自然下降", rpm: 65, tip: "輕鬆滑行收尾。" }
         ];
       }
       return [
-        { name: "暖身踩開",       zone: "warmup",   min: 5,  baseGear: 4, range: [3, 4], hr: "115–125", rpm: 85, tip: "輕鬆把雙腿活動開。" },
-        { name: "穩定有氧巡航",   zone: "cruise",   min: 55, baseGear: 5, range: [4, 5], hr: "125–135", rpm: 90, tip: "可看 iPad 影片，但心跳掉到 122 以下就順時針＋1 檔！" },
-        { name: "尾段 10 分加速", zone: "sprint",   min: 10, baseGear: 7, range: [6, 8], hr: "140–150", rpm: 85, tip: "最後 10 分鐘加點阻力提速，把這趟燃脂拉滿。" },
-        { name: "收操緩和",       zone: "cooldown", min: 5,  baseGear: 2, range: [1, 3], hr: "自然下降", rpm: 65, tip: "3 檔慢慢降到 1 檔，輕鬆滑行收尾。" }
+        { name: "暖身踩開",       zone: "warmup",   sec: 5 * 60,  baseGear: 4, range: [3, 4], hr: "115–125", rpm: 85, tip: "輕鬆把雙腿活動開。" },
+        { name: "穩定有氧巡航",   zone: "cruise",   sec: 55 * 60, baseGear: 5, range: [4, 5], hr: "125–135", rpm: 90, tip: "可看 iPad 影片，但心跳掉到 122 以下就順時針＋1 檔！" },
+        { name: "尾段 10 分加速", zone: "sprint",   sec: 10 * 60, baseGear: 6, range: [6, 8], hr: "140–150", rpm: 85, tip: "最後 10 分鐘加點阻力提速，把這趟燃脂拉滿。" },
+        { name: "收操緩和",       zone: "cooldown", sec: 5 * 60,  baseGear: 2, range: [1, 3], hr: "自然下降", rpm: 65, tip: "3 檔慢慢降到 1 檔，輕鬆滑行收尾。" }
       ];
     }
 
     // ====== 2. 狀態管理 ======
-    const STORAGE_KEY = "h796_zone_offsets_v2";
+    const STORAGE_KEY = "h796_zone_offsets_v3";
     let zoneOffsets = { warmup: 0, climb: 0, rest: 0, cruise: 0, sprint: 0, cooldown: 0 };
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved && typeof saved === "object") zoneOffsets = { ...zoneOffsets, ...saved };
     } catch (e) {}
 
-    let mode = "A70"; // 預設打開為 70 分鐘破 500 卡版 ("A", "A70", "B")
+    let mode = "A70";
     let recoveryMode = false;
     let segments = getWorkoutA70();
     let segIdx = 0;
-    let segSecLeft = segments[0].min * 60;
+    let segSecLeft = segments[0].sec;
     let running = false;
     let completed = false;
-    let speed = 1; // 1 or 15
+    let speed = 1;
     let soundOn = true;
     let pacerOn = true;
     let tickTimer = null;
@@ -955,14 +958,21 @@
       return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
     }
 
+    function fmtDurationLabel(sec) {
+      const m = Math.floor(sec / 60);
+      const r = sec % 60;
+      if (r === 0) return `${m} 分鐘`;
+      return `${m} 分 ${r} 秒`;
+    }
+
     function getTotalSec() {
-      return segments.reduce((sum, s) => sum + s.min * 60, 0);
+      return segments.reduce((sum, s) => sum + s.sec, 0);
     }
 
     function getElapsedSec() {
       let elapsed = 0;
-      for (let i = 0; i < segIdx; i++) elapsed += segments[i].min * 60;
-      elapsed += (segments[segIdx].min * 60 - segSecLeft);
+      for (let i = 0; i < segIdx; i++) elapsed += segments[i].sec;
+      elapsed += (segments[segIdx].sec - segSecLeft);
       return elapsed;
     }
 
@@ -976,7 +986,7 @@
       return getWorkoutB(recoveryMode);
     }
 
-    // ====== 5. 音效系統（Web Audio，iOS 友善） ======
+    // ====== 5. 音效系統 ======
     function initAudio() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1005,11 +1015,9 @@
 
     function playSwitchChime(nextZone) {
       if (nextZone === "climb" || nextZone === "sprint") {
-        // 上坡／加速：高亢上揚音
         playTone(660, 0.12, "triangle", 0.3);
         setTimeout(() => playTone(920, 0.22, "triangle", 0.32), 130);
       } else {
-        // 休息／巡航／收操：舒緩下降音
         playTone(720, 0.12, "triangle", 0.28);
         setTimeout(() => playTone(520, 0.22, "triangle", 0.28), 130);
       }
@@ -1079,13 +1087,13 @@
 
     function renderTimeline(autoScroll = false) {
       el.timeline.innerHTML = "";
-      let accMin = 0;
+      let accSec = 0;
       let activeRow = null;
 
       segments.forEach((seg, idx) => {
-        const startM = accMin;
-        const endM = accMin + seg.min;
-        accMin = endM;
+        const startStr = fmtTime(accSec);
+        accSec += seg.sec;
+        const endStr = fmtTime(accSec);
 
         const row = document.createElement("div");
         row.className = "tl-item";
@@ -1096,7 +1104,7 @@
         }
 
         row.innerHTML = `
-          <span class="tl-time">${String(startM).padStart(2, "0")}-${String(endM).padStart(2, "0")}分</span>
+          <span class="tl-time">${startStr}-${endStr}</span>
           <span>${seg.name} <span style="color:#8e98ab;font-size:11px;">(${seg.hr})</span></span>
           <span class="tl-gear">${getTargetGear(seg)} 檔</span>
         `;
@@ -1106,7 +1114,7 @@
 
       const totalM = Math.round(getTotalSec() / 60);
       const kcalHint =
-        mode === "A" ? "約 400 kcal" :
+        mode === "A" ? "約 385–400 kcal" :
         mode === "A70" ? "預估 500+ kcal" :
         (recoveryMode ? "排乳酸恢復" : "預估 500+ kcal");
       el.tlTotal.textContent = `共 ${totalM} 分鐘｜${kcalHint}`;
@@ -1123,11 +1131,9 @@
       const targetGear = getTargetGear(seg);
       const offset = zoneOffsets[seg.zone] || 0;
 
-      // 主題色
       document.documentElement.style.setProperty("--accent", style.color);
       document.documentElement.style.setProperty("--accent-glow", style.glow);
 
-      // 主卡片資訊
       el.stageBadge.textContent = completed ? "任務達成" : style.badge;
       el.stepCounter.textContent = `第 ${segIdx + 1} / ${segments.length} 段`;
       if (completed) {
@@ -1145,7 +1151,6 @@
       el.totalElapsed.textContent = `${fmtTime(elapsedSec)} / ${fmtTime(totalSec)}`;
       el.totalProgress.style.width = `${Math.min(100, (elapsedSec / totalSec) * 100)}%`;
 
-      // 下一段與 10 秒警告
       const isUrgent = running && segSecLeft <= 10 && segSecLeft > 0;
       el.body.classList.toggle("warning-flash", isUrgent);
       el.nextBanner.classList.toggle("urgent", isUrgent);
@@ -1158,20 +1163,18 @@
         const nextG = getTargetGear(next);
         el.nextName.textContent = isUrgent
           ? `⚠️ ${segSecLeft} 秒後切換：${next.name}`
-          : `${next.name}（${next.min} 分鐘）`;
+          : `${next.name}（${fmtDurationLabel(next.sec)}）`;
         el.nextGear.textContent = `準備 ${nextG} 檔`;
       } else {
         el.nextName.textContent = isUrgent ? `🏁 ${segSecLeft} 秒後完成本堂課！` : "本堂課最後一段，即將完成！";
         el.nextGear.textContent = "收尾";
       }
 
-      // 阻力與心率
       el.gearNum.textContent = targetGear;
       el.hrTarget.textContent = seg.hr.includes("自然") ? seg.hr : `${seg.hr} bpm`;
       const offsetStr = offset === 0 ? "預設" : (offset > 0 ? `+${offset} 檔` : `${offset} 檔`);
       el.rangeText.textContent = `本段建議：${seg.range[0]}–${seg.range[1]} 檔（目前記憶：${offsetStr}）`;
 
-      // 13 段 LED 燈條
       const segs = el.ledBar.children;
       for (let i = 0; i < segs.length; i++) {
         const lvl = i + 1;
@@ -1186,10 +1189,7 @@
         }
       }
 
-      // 節奏文字
       el.rpmText.textContent = `${seg.rpm} RPM`;
-
-      // 播放按鈕
       el.btnPlay.textContent = running ? "⏸ 暫停" : (completed ? "↺ 再騎一次" : "▶ 開始騎乘");
       el.btnPlay.classList.toggle("running", running);
 
@@ -1208,7 +1208,7 @@
       if (segSecLeft <= 0) {
         if (segIdx + 1 < segments.length) {
           segIdx += 1;
-          segSecLeft = segments[segIdx].min * 60;
+          segSecLeft = segments[segIdx].sec;
           playSwitchChime(segments[segIdx].zone);
           restartPacer();
           render(true);
@@ -1225,9 +1225,7 @@
 
     function startTimer() {
       initAudio();
-      if (completed) {
-        resetWorkout();
-      }
+      if (completed) resetWorkout();
       running = true;
       requestWakeLock();
       clearInterval(tickTimer);
@@ -1250,7 +1248,7 @@
       if (idx < 0 || idx >= segments.length) return;
       completed = false;
       segIdx = idx;
-      segSecLeft = segments[segIdx].min * 60;
+      segSecLeft = segments[segIdx].sec;
       if (running) restartPacer();
       render(true);
     }
@@ -1260,7 +1258,7 @@
       stopTimer();
       segments = buildCurrentSegments();
       segIdx = 0;
-      segSecLeft = segments[0].min * 60;
+      segSecLeft = segments[0].sec;
       render(true);
     }
 
