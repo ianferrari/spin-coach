@@ -339,6 +339,58 @@
       font-weight: 700;
     }
 
+    /* Extra +30s Quick Action Button */
+    .extra-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .extra-btn {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .extra-btn:active {
+      transform: scale(0.97);
+      background: rgba(34, 197, 94, 0.24);
+    }
+
+    .extra-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .extra-badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: #181c26;
+      border: 1px solid #262c3b;
+      padding: 9px 10px;
+      border-radius: 12px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .extra-badge.has-extra {
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
     /* Resistance LED Panel */
     .gear-header {
       display: flex;
@@ -662,7 +714,7 @@
     <div class="topbar">
       <div class="brand">
         <div class="brand-title">🚴 HEAD H796 飛輪儀表板</div>
-        <div class="brand-sub">2 分爬坡 ＋ 1.5 分排酸版 × Apple Watch 心率</div>
+        <div class="brand-sub">2:00 爬坡 ＋ 2:00 排酸版 × Apple Watch 心率</div>
       </div>
       <div class="top-actions">
         <button id="btnSound" class="pill-btn active" type="button">🔊 音效開</button>
@@ -674,11 +726,11 @@
     <div class="tabs">
       <button id="tabA" class="tab-btn" type="button">
         <span>課表 A</span>
-        <small>省時 53分</small>
+        <small>省時 58分</small>
       </button>
       <button id="tabA70" class="tab-btn active" type="button">
         <span>課表 A+ 🔥</span>
-        <small>破500卡 70分</small>
+        <small>破500卡 73分</small>
       </button>
       <button id="tabB" class="tab-btn" type="button">
         <span>課表 B</span>
@@ -711,7 +763,7 @@
         <div id="segCountdown" class="countdown">08:00</div>
         <div class="total-time">
           <span class="label">總計進度</span>
-          <span id="totalElapsed" class="val">00:00 / 70:00</span>
+          <span id="totalElapsed" class="val">00:00 / 73:00</span>
         </div>
       </div>
 
@@ -722,6 +774,11 @@
       <div id="nextBanner" class="next-banner">
         <span>下一段：<strong id="nextName">爬坡 1 / 10（2 分鐘）</strong></span>
         <span id="nextGear">準備 6 檔</span>
+      </div>
+
+      <div class="extra-bar">
+        <button id="btnExtra30" class="extra-btn" type="button">⏱️ 還喘？延長本段 +30 秒</button>
+        <span id="extraBadge" class="extra-badge">加時 +00:00</span>
       </div>
     </div>
 
@@ -788,21 +845,21 @@
     <div class="card">
       <div class="timeline-title">
         <span>完整時間軸（點擊可跳轉分段）</span>
-        <span id="tlTotal">共 70 分鐘</span>
+        <span id="tlTotal">共 73 分鐘</span>
       </div>
       <div id="timeline" class="timeline"></div>
     </div>
   </div>
 
   <script>
-    // ====== 1. 課表定義（10 組 × 2 分爬坡 ＋ 1.5 分輕踩排乳酸） ======
+    // ====== 1. 課表定義（10 組 × 2:00 爬坡 ＋ 2:00 輕踩排乳酸） ======
     const ZONE_STYLES = {
-      warmup:   { badge: "暖身區",       color: "#38bdf8", glow: "rgba(56, 189, 248, 0.28)" },
-      climb:    { badge: "2 分爬坡",     color: "#f97316", glow: "rgba(249, 115, 22, 0.35)" },
-      rest:     { badge: "1.5 分排乳酸", color: "#22c55e", glow: "rgba(34, 197, 94, 0.28)" },
-      cruise:   { badge: "穩定巡航",     color: "#22c55e", glow: "rgba(34, 197, 94, 0.28)" },
-      sprint:   { badge: "尾段加速",     color: "#ef4444", glow: "rgba(239, 68, 68, 0.36)" },
-      cooldown: { badge: "收操緩和",     color: "#818cf8", glow: "rgba(129, 140, 248, 0.28)" }
+      warmup:   { badge: "暖身區",     color: "#38bdf8", glow: "rgba(56, 189, 248, 0.28)" },
+      climb:    { badge: "2 分爬坡",   color: "#f97316", glow: "rgba(249, 115, 22, 0.35)" },
+      rest:     { badge: "2 分排乳酸", color: "#22c55e", glow: "rgba(34, 197, 94, 0.28)" },
+      cruise:   { badge: "穩定巡航",   color: "#22c55e", glow: "rgba(34, 197, 94, 0.28)" },
+      sprint:   { badge: "尾段加速",   color: "#ef4444", glow: "rgba(239, 68, 68, 0.36)" },
+      cooldown: { badge: "收操緩和",   color: "#818cf8", glow: "rgba(129, 140, 248, 0.28)" }
     };
 
     function buildClimbCore() {
@@ -812,14 +869,14 @@
 
       for (let i = 1; i <= 10; i++) {
         let climbTip = "穩踩 2 分鐘，心率守 140–150 bpm；破 158 立刻按「－1 檔」。";
-        if (i === 1) climbTip = "第 1 組保守起跳！從 5–6 檔抓節奏，前 3 組不要衝太猛。";
+        if (i === 1) climbTip = "第 1 組保守起跳！鎖 6 檔抓節奏，前 3 組不要衝太猛。";
         else if (i === 5) climbTip = "來到中場一半！保持呼吸順暢，覺得腿沉隨時退 1 檔。";
-        else if (i === 6) climbTip = "過半囉！每組都有 90 秒充分降心率，穩住節奏就好。";
+        else if (i === 6) climbTip = "過半囉！有足足 2 分鐘排酸，穩住 6 檔節奏就好。";
         else if (i === 10) climbTip = "最後一組爬坡！穩穩踩完這 2 分鐘就進舒服的巡航區！";
 
-        let restTip = "90 秒充分恢復！退到 2–3 檔持續輕踩別停腳，讓心率掉回 125 以下。";
-        if (i % 3 === 0 && i < 10) restTip = "退回 2–3 檔輕踩、喝口水調順呼吸，等心率降下來再戰。";
-        if (i === 10) restTip = "10 組爬坡全數達陣！90 秒輕踩調整呼吸。";
+        let restTip = "完整 2 分鐘恢復！退到 2–3 檔持續輕踩別停腳；還喘就直接按「+30 秒」。";
+        if (i % 3 === 0 && i < 10) restTip = "退回 2–3 檔輕踩、喝口水調順呼吸，等心率掉回 125 以下再戰。";
+        if (i === 10) restTip = "10 組爬坡全數達陣！2 分鐘輕踩把呼吸完全調順。";
 
         list.push({
           name: `爬坡 ${i} / 10`,
@@ -834,7 +891,7 @@
         list.push({
           name: `輕踩排乳酸 ${i} / 10`,
           zone: "rest",
-          sec: 90,
+          sec: 120,
           baseGear: 3,
           range: [2, 3],
           hr: "118–125",
@@ -855,7 +912,7 @@
     function getWorkoutA70() {
       return [
         ...buildClimbCore(),
-        { name: "破 500 補刀巡航", zone: "cruise", sec: 19 * 60, baseGear: 5, range: [4, 5], hr: "128–135", rpm: 88, tip: "黃金穩態燃脂 19 分鐘！守住 128–135 bpm，不用衝刺就穩破 500 大卡。" },
+        { name: "破 500 補刀巡航", zone: "cruise", sec: 17 * 60, baseGear: 5, range: [4, 5], hr: "128–135", rpm: 88, tip: "黃金穩態燃脂 17 分鐘！守住 128–135 bpm，不用衝刺就穩破 500 大卡。" },
         { name: "收操緩和", zone: "cooldown", sec: 8 * 60, baseGear: 2, range: [1, 3], hr: "自然下降", rpm: 65, tip: "從 3 檔慢慢降到 1 檔滑行，破 500 大卡達陣，下車拉筋！" }
       ];
     }
@@ -889,6 +946,7 @@
     let segments = getWorkoutA70();
     let segIdx = 0;
     let segSecLeft = segments[0].sec;
+    let totalExtraSec = 0;
     let running = false;
     let completed = false;
     let speed = 1;
@@ -921,6 +979,8 @@
       nextBanner: document.getElementById("nextBanner"),
       nextName: document.getElementById("nextName"),
       nextGear: document.getElementById("nextGear"),
+      btnExtra30: document.getElementById("btnExtra30"),
+      extraBadge: document.getElementById("extraBadge"),
       gearNum: document.getElementById("gearNum"),
       hrTarget: document.getElementById("hrTarget"),
       ledBar: document.getElementById("ledBar"),
@@ -1112,12 +1172,15 @@
         el.timeline.appendChild(row);
       });
 
-      const totalM = Math.round(getTotalSec() / 60);
+      const totalSec = getTotalSec();
+      const totalM = Math.floor(totalSec / 60);
+      const totalR = totalSec % 60;
+      const durText = totalR === 0 ? `${totalM} 分鐘` : `${totalM} 分 ${totalR} 秒`;
       const kcalHint =
-        mode === "A" ? "約 385–400 kcal" :
-        mode === "A70" ? "預估 500+ kcal" :
+        mode === "A" ? "約 400 kcal" :
+        mode === "A70" ? "預估 520+ kcal" :
         (recoveryMode ? "排乳酸恢復" : "預估 500+ kcal");
-      el.tlTotal.textContent = `共 ${totalM} 分鐘｜${kcalHint}`;
+      el.tlTotal.textContent = `共 ${durText}｜${kcalHint}`;
 
       if (autoScroll && activeRow) {
         const targetTop = activeRow.offsetTop - el.timeline.clientHeight / 2 + activeRow.clientHeight / 2;
@@ -1137,8 +1200,9 @@
       el.stageBadge.textContent = completed ? "任務達成" : style.badge;
       el.stepCounter.textContent = `第 ${segIdx + 1} / ${segments.length} 段`;
       if (completed) {
-        el.stageTitle.textContent = mode === "A70" ? "🔥 70 分鐘破 500 卡達陣！" : "🎉 本堂課完成！";
-        el.stageTip.textContent = "辛苦了！記得補水並伸展股四頭肌、臀部與小腿。";
+        const extraNote = totalExtraSec > 0 ? `（含彈性加時 ${fmtTime(totalExtraSec)}）` : "（全程零加時一口氣完賽！）";
+        el.stageTitle.textContent = mode === "A70" ? "🔥 73 分鐘破 500 卡達陣！" : "🎉 本堂課完成！";
+        el.stageTip.textContent = `辛苦了${extraNote}記得補水並伸展股四頭肌、臀部與小腿。`;
       } else {
         el.stageTitle.textContent = seg.name;
         el.stageTip.textContent = seg.tip;
@@ -1169,6 +1233,14 @@
         el.nextName.textContent = isUrgent ? `🏁 ${segSecLeft} 秒後完成本堂課！` : "本堂課最後一段，即將完成！";
         el.nextGear.textContent = "收尾";
       }
+
+      // +30 秒按鈕狀態與文字
+      el.btnExtra30.disabled = completed;
+      el.btnExtra30.textContent = seg.zone === "rest"
+        ? "⏱️ 還喘？本段排酸 +30 秒"
+        : "⏱️ 延長本段 +30 秒";
+      el.extraBadge.textContent = `加時 +${fmtTime(totalExtraSec)}`;
+      el.extraBadge.classList.toggle("has-extra", totalExtraSec > 0);
 
       el.gearNum.textContent = targetGear;
       el.hrTarget.textContent = seg.hr.includes("自然") ? seg.hr : `${seg.hr} bpm`;
@@ -1255,6 +1327,7 @@
 
     function resetWorkout() {
       completed = false;
+      totalExtraSec = 0;
       stopTimer();
       segments = buildCurrentSegments();
       segIdx = 0;
@@ -1293,6 +1366,16 @@
 
     el.btnNext.addEventListener("click", () => {
       if (segIdx + 1 < segments.length) jumpToSegment(segIdx + 1);
+    });
+
+    el.btnExtra30.addEventListener("click", () => {
+      if (completed) return;
+      segSecLeft += 30;
+      segments[segIdx].sec += 30;
+      totalExtraSec += 30;
+      initAudio();
+      playTone(540, 0.09, "sine", 0.2);
+      render(false);
     });
 
     el.btnResetTimer.addEventListener("click", () => resetWorkout());
